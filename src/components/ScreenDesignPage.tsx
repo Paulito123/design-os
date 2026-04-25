@@ -170,6 +170,7 @@ export function ScreenDesignPage() {
             src={`/sections/${sectionId}/screen-designs/${screenDesignName}/fullscreen`}
             className="w-full h-full border-0"
             title="Screen Design Preview"
+            sandbox="allow-scripts allow-same-origin"
           />
         </div>
 
@@ -220,21 +221,15 @@ export function ScreenDesignFullscreen() {
   const AppShellComponent = useMemo(() => {
     // Check if this section should use the shell (based on spec.md config)
     if (sectionId && !sectionUsesShell(sectionId)) {
-      console.log('[ScreenDesignFullscreen] Section configured to not use shell')
       return null
     }
 
     // Check if shell components exist
     const shellExists = hasShellComponents()
-    console.log('[ScreenDesignFullscreen] Shell exists:', shellExists)
     if (!shellExists) return null
 
     const loader = loadAppShell()
-    console.log('[ScreenDesignFullscreen] AppShell loader:', loader)
-    if (!loader) {
-      console.warn('[ScreenDesignFullscreen] hasShellComponents() returned true but loadAppShell() returned null')
-      return null
-    }
+    if (!loader) return null
 
     // Wrap the loader to provide default props to the shell
     return React.lazy(async () => {
@@ -243,7 +238,6 @@ export function ScreenDesignFullscreen() {
         const ShellComponent = (module?.default || module?.AppShell) as React.ComponentType<Record<string, unknown>>
 
         if (typeof ShellComponent !== 'function') {
-          console.warn('[ScreenDesignFullscreen] AppShell does not have a valid export')
           return { default: ({ children }: { children?: React.ReactNode }) => <>{children}</> }
         }
 
@@ -299,7 +293,8 @@ export function ScreenDesignFullscreen() {
   // Sync theme with parent window
   useEffect(() => {
     const applyTheme = () => {
-      const theme = localStorage.getItem('theme') || 'system'
+      const raw = localStorage.getItem('theme')
+      const theme = (raw === 'light' || raw === 'dark' || raw === 'system') ? raw : 'system'
       const root = document.documentElement
 
       if (theme === 'system') {

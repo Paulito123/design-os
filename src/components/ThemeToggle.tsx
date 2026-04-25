@@ -4,10 +4,17 @@ import { Button } from '@/components/ui/button'
 
 type Theme = 'light' | 'dark' | 'system'
 
+const VALID_THEMES: Theme[] = ['light', 'dark', 'system']
+
+function sanitizeTheme(raw: string | null): Theme {
+  if (raw && (VALID_THEMES as string[]).includes(raw)) return raw as Theme
+  return 'system'
+}
+
 export function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>(() => {
     if (typeof window !== 'undefined') {
-      return (localStorage.getItem('theme') as Theme) || 'system'
+      return sanitizeTheme(localStorage.getItem('theme'))
     }
     return 'system'
   })

@@ -157,6 +157,7 @@ export function ShellDesignPage() {
             src="/shell/design/fullscreen"
             className="w-full h-full border-0"
             title="Shell Preview"
+            sandbox="allow-scripts allow-same-origin"
           />
         </div>
 
@@ -189,7 +190,8 @@ export function ShellDesignFullscreen() {
   // Sync theme with parent window
   useEffect(() => {
     const applyTheme = () => {
-      const theme = localStorage.getItem('theme') || 'system'
+      const raw = localStorage.getItem('theme')
+      const theme = (raw === 'light' || raw === 'dark' || raw === 'system') ? raw : 'system'
       const root = document.documentElement
 
       if (theme === 'system') {

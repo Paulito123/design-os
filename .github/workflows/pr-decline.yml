@@ -127,9 +127,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ env.REPO }}
+          PR: ${{ steps.vars.outputs.pr }}
+          BODY: ${{ steps.msg.outputs.body }}
         run: |
-          PR="${{ steps.vars.outputs.pr }}"
-          BODY="${{ steps.msg.outputs.body }}"
-
           gh pr comment "$PR" --repo "$REPO" --body "$BODY"
           gh pr close   "$PR" --repo "$REPO"
